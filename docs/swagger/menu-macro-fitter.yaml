@@ -3,7 +3,7 @@ info:
   title: Menu Macro Fitter API
   version: 1.0.0
   license: { name: MIT, url: https://opensource.org/licenses/MIT }
-  description: Menu search and calorie targets. Source of truth is docs/api-contract.md.
+  description: Log in and menu item search. Source of truth is docs/api-contract.md.
 servers:
   - url: https://{domain}/api
     variables:
@@ -12,18 +12,63 @@ servers:
         description: The live server (#19).
   - url: http://localhost:5050/api
 tags:
+  - name: Auth
+    description: Log in to get a JWT.
   - name: Menu
     description: Menu item search.
-  - name: Users
-    description: Signed-in user data.
 paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Log in with email or username
+      description: Returns a JWT (valid 7 days) and the user. Refused with 403 until the email is verified.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                login: { type: string, description: Email or username }
+                password: { type: string, format: password }
+            example: { login: swaggerdemo, password: "Password123!" }
+      responses:
+        "200":
+          description: Logged in.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, user]
+                properties:
+                  token: { type: string }
+                  user: { type: object, description: "User, as in docs/api-contract.md" }
+        "400":
+          description: Missing login or password.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: "Email or username and password are required" }
+        "401":
+          description: Wrong login or password.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: "Invalid email/username or password" }
+        "403":
+          description: The account exists but the email is not verified.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: "Email not verified" }
   /menu-items/search:
     get:
       tags: [Menu]
       operationId: searchMenuItems
       summary: Search menu items by name
       description: Partial, case-insensitive match on the normalized item name. Sorted by chainName, then name.
-      security: []
       parameters:
         - name: q
           in: query
@@ -70,39 +115,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
               example: { error: "q is required" }
-  /users/me/calories:
-    get:
-      tags: [Users]
-      operationId: getCalories
-      summary: Get the user's daily and per-meal calorie targets
-      description: Mifflin-St Jeor maintenance, goal-adjusted target (floored at 1200 female / 1500 male) and per-meal limit.
-      responses:
-        "200":
-          description: Calorie targets (example is seed user janedoe, October 2026).
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Calories" }
-              example: { age: 20, maintenance: 2058, target: 1558, perMeal: 519 }
-        "400":
-          description: The user has no profile yet.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-              example: { error: "Set your profile first" }
-        "401":
-          description: Missing or invalid token.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
-              example: { error: "Not logged in" }
-security:
-  - bearerAuth: []
 components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
   schemas:
     MenuItem:
       type: object
@@ -118,14 +131,6 @@ components:
         carbsG: { type: number, nullable: true, description: "null means unknown, never 0." }
         fatG: { type: number, nullable: true, description: "null means unknown, never 0." }
         isEstimate: { type: boolean }
-    Calories:
-      type: object
-      required: [age, maintenance, target, perMeal]
-      properties:
-        age: { type: integer }
-        maintenance: { type: integer }
-        target: { type: integer }
-        perMeal: { type: integer }
     Error:
       type: object
       required: [error]
