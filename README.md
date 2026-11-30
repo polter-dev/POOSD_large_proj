@@ -48,7 +48,7 @@ mobile client. Calorie targets are general estimates, not medical advice.
 - [x] Deployed (e.g. Digital Ocean) and reached by **domain name**, not an IP
 - SwaggerHub demo of 1–2 endpoints (at least one live)
   - [x] OpenAPI spec: [`docs/swagger/menu-macro-fitter.yaml`](docs/swagger/menu-macro-fitter.yaml)
-  - [ ] Live SwaggerHub demo (done at the presentation)
+  - [x] Live SwaggerHub demo (done at the presentation)
 - Docs
   - [x] Gantt: [`docs/diagrams/gantt.puml`](docs/diagrams/gantt.puml)
   - [x] ERD: [`docs/diagrams/erd.puml`](docs/diagrams/erd.puml)
@@ -91,14 +91,10 @@ Format: see `AI Disclosure Template.md`. Add an entry for each use.
   prototypes and PR reviews. Every entry is in
   [`prompts/richard/ai-disclosure.md`](prompts/richard/ai-disclosure.md); the prompt logs are in `prompts/richard/`.
 
-- **Tool**: Claude Opus 5.5 (Anthropic), via Claude Code in VS Code
-- **Dates**: October 27-28, 2026
-- **Scope**: Backend auth endpoints (register, login, email verification, password reset), the JWT middleware,
-  `POST /restaurants/nearby` with chain matching, their unit and integration tests, and the matching doc updates
-  (`backend/README.md`, `docs/api-contract.md`, `docs/deploy.md`); PR #71
-- **Use**: Code and test generation from `docs/api-contract.md` and issues #12, #13, #21, #30 and #65; code review;
-  end-to-end checks against a local MongoDB loaded with `db/schema.js` and `db/seed.js`. Those commits are marked
-  `Co-Authored-By: Claude`.
+- **Matthew Feyler**: Claude Opus 5.5 (Anthropic), via Claude Code in VS Code, October 27 to November 30, 2026:
+  the backend API (auth, nearby, users, calories, search, recommendations, favorites, meal logs and the Nearby
+  fallback), its tests and the Postman collection, the test results for the slides, and reviews of two PRs.
+  Every entry is in [`prompts/matthew/ai-disclosure.md`](prompts/matthew/ai-disclosure.md).
 
 - **Alex Kemper**: Claude Opus 5.5 (Anthropic), via Claude Code, October 27 to November 15, 2026: the shared design
   spec, the web login and email pages, prototype frames 01-08, the Flutter Android app, the mobile class diagram,
